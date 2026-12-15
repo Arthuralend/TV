@@ -213,12 +213,14 @@ jobs:
   listing:
     name: App Store listing
     needs: screenshots
-    if: github.event_name == 'workflow_dispatch' && inputs.listing
+    # texts and age rating go up even when no macOS runner was free for the screenshots
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.listing
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: needs.screenshots.result == 'success'
         with:
           name: screenshots
           path: ${{ env.LISTING }}/screenshots
@@ -244,11 +246,17 @@ jobs:
             '{key_id: $id, issuer_id: $iss, key: $key, in_house: false}' > "$KEY"
           VERSION="$(grep -E '^ *MARKETING_VERSION:' ios/project.yml | head -1 | sed -E 's/.*"(.*)".*/\1/')"
           cd "$LISTING"
+          if [ -d screenshots ] && [ -n "$(ls -A screenshots 2>/dev/null)" ]; then
+            SHOTS="--screenshots_path screenshots --overwrite_screenshots true"
+          else
+            echo "::warning::no screenshots this time (no macOS runner was free): texts only"
+            SHOTS="--skip_screenshots true"
+          fi
           fastlane deliver --api_key_path "$KEY" --platform ios \
             --app_identifier "$BUNDLE_ID" --app_version "$VERSION" \
             --metadata_path metadata --app_rating_config_path rating.json \
             --skip_binary_upload true \
-            --screenshots_path screenshots --overwrite_screenshots true \
+            $SHOTS \
             --submit_for_review false --run_precheck_before_submit false --force true
           rm -f "$KEY"
 
