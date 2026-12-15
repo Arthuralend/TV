@@ -183,7 +183,8 @@ def prepare(bundle_id, key_path):
     print(f"build {build['attributes']['version']} selected")
 
     # 2. App Review information
-    with open(os.path.join(HERE, "listing/metadata/review_information/notes.txt")) as f:
+    folder = "listing-cartv" if bundle_id.endswith(".cartv") else "listing"
+    with open(os.path.join(HERE, folder, "metadata/review_information/notes.txt")) as f:
         notes = f.read().strip()
     attrs = {"notes": notes, "demoAccountRequired": False}
     for env, key in (("REVIEW_FIRST_NAME", "contactFirstName"), ("REVIEW_LAST_NAME", "contactLastName"),

@@ -47,6 +47,7 @@ env:
   # tv = «TV - IPTV & TV Guide», cartv = «Fantastic IPTV Player» (the CarPlay app)
   BUNDLE_ID: ${{ inputs.app == 'cartv' && 'com.arthuralend.cartv' || 'com.arthuralend.tv' }}
   SCHEME: ${{ inputs.app == 'cartv' && 'CarTV' || 'TV' }}
+  LISTING: ${{ inputs.app == 'cartv' && 'ios/AppStore/listing-cartv' || 'ios/AppStore/listing' }}
 
 jobs:
   build:
@@ -149,7 +150,7 @@ jobs:
 
   screenshots:
     name: Screenshots (simulator)
-    if: github.event_name == 'workflow_dispatch' && inputs.listing && inputs.app != 'cartv'
+    if: github.event_name == 'workflow_dispatch' && inputs.listing
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -180,13 +181,13 @@ jobs:
       - name: Build for the simulator
         working-directory: ios
         run: |
-          xcodebuild -workspace TV.xcworkspace -scheme TV -configuration Debug \
+          xcodebuild -workspace TV.xcworkspace -scheme "$SCHEME" -configuration Debug \
             -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 \
             || { grep -E "error:" build.log | sort -u | head -50; exit 1; }
       - name: Take screenshots
         run: |
-          APP="$(ls -d ios/build/Build/Products/Debug-iphonesimulator/TV.app)"
-          OUT=ios/AppStore/listing/screenshots
+          APP="$(ls -d ios/build/Build/Products/Debug-iphonesimulator/$SCHEME.app)"
+          OUT="$LISTING/screenshots"
           shot() {  # locale lang name screen wait
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
             xcrun simctl launch "$UDID" "$BUNDLE_ID" -AppleLanguages "($2)" -AppleLocale "$2" -screenshotScreen "$4" >/dev/null
@@ -207,12 +208,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: ios/AppStore/listing/screenshots
+          path: ${{ env.LISTING }}/screenshots
 
   listing:
     name: App Store listing
     needs: screenshots
-    if: github.event_name == 'workflow_dispatch' && inputs.listing && inputs.app != 'cartv'
+    if: github.event_name == 'workflow_dispatch' && inputs.listing
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -220,7 +221,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: screenshots
-          path: ios/AppStore/listing/screenshots
+          path: ${{ env.LISTING }}/screenshots
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -242,7 +243,7 @@ jobs:
           jq -n --arg id "$API_KEY_ID" --arg iss "$API_ISSUER" --arg key "$API_KEY_P8" \
             '{key_id: $id, issuer_id: $iss, key: $key, in_house: false}' > "$KEY"
           VERSION="$(grep -E '^ *MARKETING_VERSION:' ios/project.yml | head -1 | sed -E 's/.*"(.*)".*/\1/')"
-          cd ios/AppStore/listing
+          cd "$LISTING"
           fastlane deliver --api_key_path "$KEY" --platform ios \
             --app_identifier "$BUNDLE_ID" --app_version "$VERSION" \
             --metadata_path metadata --app_rating_config_path rating.json \
