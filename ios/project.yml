@@ -68,7 +68,7 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: NO
 
-  # Car IPTV Player: the same app plus a CarPlay screen (CarPlay Video entitlement, iOS 27 cars show video when parked).
+  # Fantastic IPTV Player: the same app plus a CarPlay screen (CarPlay Video entitlement, iOS 27 cars show video when parked).
   CarTV:
     type: application
     platform: iOS
@@ -85,8 +85,8 @@ targets:
     info:
       path: CarTV/Info.plist
       properties:
-        CFBundleDisplayName: Car IPTV
-        CFBundleName: Car IPTV
+        CFBundleDisplayName: Fantastic IPTV
+        CFBundleName: Fantastic IPTV
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ru]
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -107,7 +107,7 @@ targets:
         UIRequiredDeviceCapabilities: [arm64]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
-        NSLocalNetworkUsageDescription: Car IPTV connects to IPTV servers on your local network to play your channels.
+        NSLocalNetworkUsageDescription: Fantastic IPTV connects to IPTV servers on your local network to play your channels.
         LSSupportsOpeningDocumentsInPlace: false
         CFBundleDocumentTypes:
           - CFBundleTypeName: M3U Playlist
