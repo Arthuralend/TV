@@ -93,6 +93,19 @@ def editable_version(c, aid):
     raise SystemExit(1)
 
 
+def upload_report(c, aid):
+    """Why an uploaded build never showed up: Apple's build upload records (App Store Connect API 4)."""
+    for path in (f"/v1/apps/{aid}/buildUploads?limit=10", f"/v1/buildUploads?filter[app]={aid}&limit=10"):
+        page = c.call("GET", path, fatal=False)
+        if not page:
+            continue
+        rows = page.get("data", [])
+        print(f"build uploads ({path.split('?')[0]}): {len(rows)}")
+        for r in rows:
+            print("  " + json.dumps(r.get("attributes", {}), ensure_ascii=False)[:1500], flush=True)
+        return
+
+
 # MARK: commands
 
 def team(bundle_id, key_path):
@@ -143,6 +156,7 @@ def prepare(bundle_id, key_path):
                   file=sys.stderr)
             raise SystemExit(1)
         if not mine and attempt >= 2:
+            upload_report(c, aid)
             print(f"::error::no uploaded build for version {vstr}: upload one (workflow with 'upload')", file=sys.stderr)
             raise SystemExit(1)
         print(f"waiting for the build to finish processing ({mine[0]['attributes'].get('processingState') if mine else 'not visible yet'})…", flush=True)
