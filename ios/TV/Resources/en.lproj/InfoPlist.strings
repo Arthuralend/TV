@@ -1,3 +1,2 @@
-"CFBundleDisplayName" = "TV";
-"CFBundleName" = "TV";
-"NSLocalNetworkUsageDescription" = "TV connects to IPTV servers on your local network to play your channels.";
+/* The app name comes from Info.plist (each app target sets its own). */
+"NSLocalNetworkUsageDescription" = "The app connects to IPTV servers on your local network to play your channels.";

@@ -1,3 +1,2 @@
-"CFBundleDisplayName" = "TV";
-"CFBundleName" = "TV";
-"NSLocalNetworkUsageDescription" = "TV подключается к IPTV-серверам в вашей локальной сети, чтобы воспроизводить каналы.";
+/* The app name comes from Info.plist (each app target sets its own). */
+"NSLocalNetworkUsageDescription" = "Приложение подключается к IPTV-серверам в вашей локальной сети, чтобы воспроизводить каналы.";
