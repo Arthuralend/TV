@@ -197,8 +197,12 @@ def prepare(bundle_id, key_path):
         did = detail["data"]["id"]
         have = detail["data"]["attributes"]
         missing = [k for k in missing if not have.get(k)]
-        c.call("PATCH", f"/v1/appStoreReviewDetails/{did}",
-               {"data": {"type": "appStoreReviewDetails", "id": did, "attributes": attrs}})
+        if missing:
+            # Apple only accepts an update that includes the whole contact; the notes saved earlier stay
+            attrs = {}
+        if attrs:
+            c.call("PATCH", f"/v1/appStoreReviewDetails/{did}",
+                   {"data": {"type": "appStoreReviewDetails", "id": did, "attributes": attrs}}, fatal=False)
     else:
         c.call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": attrs,
                "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
