@@ -142,3 +142,4 @@
 "Buffer" = "Буфер";
 "Channels play in VLC. A smaller buffer starts channels faster; increase it if the picture stutters." = "Каналы воспроизводятся через VLC. Меньший буфер — быстрее старт каналов; увеличьте его, если картинка подтормаживает.";
 "Swipe over the video for channel and group lists" = "Свайп по видео — списки каналов и групп";
+"Add a playlist on your iPhone" = "Добавьте плейлист на iPhone";

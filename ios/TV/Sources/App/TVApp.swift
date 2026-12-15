@@ -8,17 +8,14 @@ struct TVApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store: TVStore
     @StateObject private var player: PlayerController
-    @StateObject private var reminders = Reminders()
+    @StateObject private var reminders: Reminders
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        Prefs.register()
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
-        let store = TVStore()
-        let player = PlayerController()
-        player.store = store
-        _store = StateObject(wrappedValue: store)
-        _player = StateObject(wrappedValue: player)
+        let model = AppModel.shared
+        _store = StateObject(wrappedValue: model.store)
+        _player = StateObject(wrappedValue: model.player)
+        _reminders = StateObject(wrappedValue: model.reminders)
     }
 
     var body: some Scene {
@@ -55,6 +52,24 @@ extension EnvironmentValues {
     var playerRef: PlayerController? {
         get { self[PlayerRefKey.self] }
         set { self[PlayerRefKey.self] = newValue }
+    }
+}
+
+/// One store and player for the whole app: the iPhone window and (in Car IPTV Player) the CarPlay screen.
+@MainActor
+final class AppModel {
+    static let shared = AppModel()
+    let store: TVStore
+    let player: PlayerController
+    let reminders: Reminders
+
+    private init() {
+        Prefs.register()
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        store = TVStore()
+        player = PlayerController()
+        player.store = store
+        reminders = Reminders()
     }
 }
 

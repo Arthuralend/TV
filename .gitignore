@@ -9,3 +9,4 @@ obj/
 out/
 dist/
 ios/TV/Info.plist
+ios/CarTV/Info.plist
