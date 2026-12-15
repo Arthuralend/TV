@@ -67,6 +67,14 @@ jobs:
             || { grep -E "error:|\*\* BUILD" build.log | sort -u | head -150; tail -40 build.log; exit 1; }
           grep -E "\.swift:[0-9]+:[0-9]+: warning:" build.log | sort -u | head -60 || true
           tail -3 build.log
+      - name: Build Car IPTV Player
+        working-directory: ios
+        run: |
+          xcodebuild -workspace TV.xcworkspace -scheme CarTV -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > carbuild.log 2>&1 \
+            || { grep -E "error:|\*\* BUILD" carbuild.log | sort -u | head -150; tail -40 carbuild.log; exit 1; }
+          tail -3 carbuild.log
 
   appstore:
     name: Upload to App Store Connect
