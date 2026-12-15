@@ -50,6 +50,17 @@ env:
   LISTING: ${{ inputs.app == 'cartv' && 'ios/AppStore/listing-cartv' || 'ios/AppStore/listing' }}
 
 jobs:
+  xcodes:
+    name: Xcode versions on ${{ matrix.os }}
+    if: github.event_name == 'push'
+    strategy:
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - run: ls -d /Applications/Xcode*.app; xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version
+
   build:
     name: Build (simulator)
     if: github.event_name == 'push'
@@ -136,6 +147,13 @@ jobs:
             archive > archive.log 2>&1 \
             || { grep -E "error:|\*\* ARCHIVE" archive.log | sort -u | head -80; tail -40 archive.log; exit 1; }
           tail -3 archive.log
+      - name: Entitlements in the signed app
+        working-directory: ios
+        run: |
+          xcodebuild -version
+          APP="$(ls -d build/TV.xcarchive/Products/Applications/*.app)"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -convert xml1 -o - - | grep -A1 -E "carplay|application-identifier" || true
+          /usr/libexec/PlistBuddy -c "Print :DTSDKName" "$APP/Info.plist" || true
       - name: Upload
         working-directory: ios
         run: |
