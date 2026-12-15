@@ -247,7 +247,7 @@ jobs:
   release:
     name: Ready for review
     needs: [appstore, listing]
-    if: always() && github.event_name == 'workflow_dispatch' && (inputs.prepare || inputs.submit) && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    if: always() && github.event_name == 'workflow_dispatch' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -268,6 +268,8 @@ jobs:
           if printf '%s' "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then printf '%s\n' "$ASC_KEY_P8" > "$KEY"
           else printf '%s' "$ASC_KEY_P8" | tr -d ' \r\n\t' | base64 --decode > "$KEY"; fi
           echo "ASC_KEY_PATH=$KEY" >> "$GITHUB_ENV"
+      - name: Apps in App Store Connect
+        run: python3 ios/AppStore/asc.py apps "$BUNDLE_ID" "$ASC_KEY_PATH"
       - name: Prepare the version
         if: inputs.prepare
         run: python3 ios/AppStore/asc.py prepare "$BUNDLE_ID" "$ASC_KEY_PATH"

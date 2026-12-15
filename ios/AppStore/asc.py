@@ -106,6 +106,17 @@ def upload_report(c, aid):
         return
 
 
+def apps(_bundle_id, key_path):
+    """Every app in the account: name, bundle ID, versions."""
+    c = Client(key_path)
+    for a in c.all("/v1/apps?limit=200"):
+        at = a["attributes"]
+        versions = c.call("GET", f"/v1/apps/{a['id']}/appStoreVersions?limit=5", fatal=False) or {}
+        vs = ", ".join(f"{v['attributes']['versionString']} {v['attributes'].get('appVersionState') or v['attributes'].get('appStoreState')}"
+                       for v in versions.get("data", []))
+        print(f"{at['name']!r}  bundle={at['bundleId']}  id={a['id']}  [{vs}]", flush=True)
+
+
 # MARK: commands
 
 def team(bundle_id, key_path):
@@ -259,7 +270,7 @@ def submit(bundle_id, key_path):
 
 
 if __name__ == "__main__":
-    cmds = {"team": lambda b, k: print(team(b, k)), "prepare": prepare, "submit": submit}
+    cmds = {"team": lambda b, k: print(team(b, k)), "prepare": prepare, "submit": submit, "apps": apps}
     if len(sys.argv) == 4 and sys.argv[1] in cmds:
         cmds[sys.argv[1]](sys.argv[2], sys.argv[3])
     else:
